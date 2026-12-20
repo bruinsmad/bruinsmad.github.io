@@ -14,7 +14,7 @@ const holder = $('holder'), stage = $('stage');
 const OVERLAYS = ['kingdom', 'croatia', 'y1848', 'trianon', 'hu1938', 'harom'];
 const DEFAULT = {
   setId: 'f78-hu-viz', map: 'hu', period: 'ma', view: { k: 1, dx: 0, dy: 0 }, overlays: {},
-  layers: { borders: true, megyek: false, rivers: 'mind', lakes: true, relief: true, reliefStrength: 70, graticule: false, cities: 'nincs', seaHatch: true, scalebar: false },
+  layers: { borders: true, megyek: false, rivers: 'mind', lakes: true, relief: true, reliefStrength: 70, graticule: false, parallels: false, cities: 'nincs', seaHatch: true, scalebar: false },
   items: [], offsets: {}, labelMode: 'szam', order: 'lista', seed: 7, markerSize: 'kozepes',
   paper: 'A4', orient: 'landscape', color: 'color', title: '', task: '', showName: true, showScore: false,
   listPos: 'auto', nameBank: false, keyPage: true, titleEdited: false, taskEdited: false
@@ -101,7 +101,8 @@ function applySet(id) {
   const waters = state.items.some(i => i.type === 'w');
   if (['hu', 'kb', 'ke'].includes(set.map)) state.layers.rivers = waters ? 'mind' : 'tobb';
   else if (state.layers.rivers === 'mind') state.layers.rivers = 'tobb';
-  state.layers.megyek = id === 'alt-megyek' || id === 'alt-szekhelyek';
+  state.layers.megyek = id === 'alt-megyek' || id === 'alt-szekhelyek' || !!(set.layers && set.layers.megyek);
+  state.layers.parallels = !!(set.layers && set.layers.parallels);
   // early-modern Hungarian topics use the historical outlines instead of today's borders
   state.layers.borders = !(set.subj === 'Történelem' && set.period === 'ma' && set.overlays.length);
 }
@@ -126,7 +127,7 @@ function syncControls() {
   const L = state.layers;
   $('l-borders').checked = L.borders; $('l-megyek').checked = L.megyek; $('sel-rivers').value = L.rivers;
   $('l-lakes').checked = L.lakes; $('l-relief').checked = L.relief; $('l-relief-strength').value = L.reliefStrength;
-  $('l-graticule').checked = L.graticule; $('sel-cities').value = L.cities; $('l-seahatch').checked = L.seaHatch; $('l-scalebar').checked = L.scalebar;
+  $('l-graticule').checked = L.graticule; $('l-parallels').checked = !!L.parallels; $('sel-cities').value = L.cities; $('l-seahatch').checked = L.seaHatch; $('l-scalebar').checked = L.scalebar;
   document.querySelectorAll('input[name="color"]').forEach(r => { r.checked = r.value === state.color; });
   $('sel-paper').value = state.paper; $('sel-orient').value = state.orient;
   $('in-title').value = state.title;
@@ -411,7 +412,7 @@ function wire() {
   for (const k of OVERLAYS) on('ov-' + k, 'change', e => { state.overlays[k] = e.target.checked; update(); });
   const L = (id, key, prop = 'checked') => on(id, 'change', e => { state.layers[key] = prop === 'checked' ? e.target.checked : e.target.value; update(); });
   L('l-borders', 'borders'); L('l-megyek', 'megyek'); L('sel-rivers', 'rivers', 'value'); L('l-lakes', 'lakes'); L('l-relief', 'relief');
-  L('l-graticule', 'graticule'); L('sel-cities', 'cities', 'value'); L('l-seahatch', 'seaHatch'); L('l-scalebar', 'scalebar');
+  L('l-graticule', 'graticule'); L('l-parallels', 'parallels'); L('sel-cities', 'cities', 'value'); L('l-seahatch', 'seaHatch'); L('l-scalebar', 'scalebar');
   on('l-relief-strength', 'input', e => { state.layers.reliefStrength = +e.target.value; save(); schedule(); });
   document.querySelectorAll('input[name="color"]').forEach(r => r.addEventListener('change', () => { if (r.checked) { state.color = r.value; update(); } }));
   on('sel-paper', 'change', e => { state.paper = e.target.value; state.offsets = {}; update(); });

@@ -254,6 +254,15 @@ export async function buildSheet(state, { key = false } = {}) {
     el('path', { d: path(gr), fill: 'none', stroke: pal.grat, 'stroke-width': bw ? 0.07 : 0.12, 'stroke-dasharray': bw ? '0.5 0.7' : null }, g);
   }
 
+  // named parallels and the prime meridian (for the fifth-grade "nevezetes szélességi körök" sheet)
+  if (L.parallels) {
+    const T = 23.4364, ring = lat => ({ type: 'LineString', coordinates: d3.range(-180, 180.01, 2).map(l => [l, lat]) });
+    const lines = [[0, 0.34, null], [T, 0.26, '1.8 0.8'], [-T, 0.26, '1.8 0.8'], [90 - T, 0.24, '0.5 0.8'], [T - 90, 0.24, '0.5 0.8']];
+    for (const [lat, w, dash] of lines) el('path', { d: path(ring(lat)), fill: 'none', stroke: pal.ink, 'stroke-opacity': bw ? 1 : 0.8, 'stroke-width': w, 'stroke-dasharray': dash }, g);
+    el('path', { d: path({ type: 'LineString', coordinates: d3.range(-88, 88.01, 2).map(l => [0, l]) }), fill: 'none', stroke: pal.ink, 'stroke-opacity': bw ? 1 : 0.8,
+      'stroke-width': 0.26, 'stroke-dasharray': '2.6 0.8 0.5 0.8' }, g);
+  }
+
   // waters
   const dens = { nincs: -1, fo: 0, tobb: 1, mind: 2 }[L.rivers ?? 'tobb'];
   if (dens >= 0) {
