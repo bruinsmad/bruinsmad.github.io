@@ -62,10 +62,9 @@ export function loadOverlays() {
   if (!overlays) {
     overlays = loadJSON('hist-hu.json').then(topo => {
       const out = {};
-      for (const g of topo.objects.overlays.geometries) {
-        out[g.properties.key] = topojson.mesh(topo, { type: 'GeometryCollection', geometries: [g] });
+      for (const g of topo.objects.lines.geometries) {
+        out[g.properties.key] = topojson.feature(topo, g);
       }
-      out.harom = topojson.feature(topo, topo.objects.harom);
       return out;
     });
   }

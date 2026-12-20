@@ -1,5 +1,83 @@
 [
  {
+  "key": "bc323",
+  "label": "Kr. e. 323 – Nagy Sándor birodalma",
+  "approx": true,
+  "source": "AWMC"
+ },
+ {
+  "key": "0117",
+  "label": "Kr. u. 117 – a Római Birodalom Traianus korában (Mezopotámia és Armenia nélkül)",
+  "approx": true,
+  "source": "AWMC"
+ },
+ {
+  "key": "0200",
+  "label": "Kr. u. 200 – a Római Birodalom provinciái",
+  "approx": true,
+  "source": "AWMC"
+ },
+ {
+  "key": "0400",
+  "label": "400 körül – a népvándorlás kora",
+  "approx": true,
+  "source": "historical-basemaps"
+ },
+ {
+  "key": "0800",
+  "label": "800 – a Frank Birodalom",
+  "approx": true,
+  "source": "historical-basemaps"
+ },
+ {
+  "key": "1000",
+  "label": "1000 körül – az államalapítás kora",
+  "approx": true,
+  "source": "historical-basemaps, HistoGIS"
+ },
+ {
+  "key": "1200",
+  "label": "1200 körül – az Árpád-kor",
+  "approx": true,
+  "source": "historical-basemaps, HistoGIS"
+ },
+ {
+  "key": "1400",
+  "label": "1400 körül – a késő középkor",
+  "approx": true,
+  "source": "historical-basemaps, HistoGIS"
+ },
+ {
+  "key": "1500",
+  "label": "1500 körül – a felfedezések kora",
+  "approx": true,
+  "source": "historical-basemaps, HistoGIS"
+ },
+ {
+  "key": "1600",
+  "label": "1600 körül – a török hódoltság kora",
+  "approx": true,
+  "source": "historical-basemaps, HistoGIS"
+ },
+ {
+  "key": "1715",
+  "label": "1715 – a 18. század eleje",
+  "approx": true,
+  "source": "historical-basemaps, HistoGIS"
+ },
+ {
+  "key": "1815",
+  "label": "1815 – a bécsi kongresszus után",
+  "approx": true,
+  "source": "historical-basemaps, HistoGIS"
+ },
+ {
+  "key": "1880",
+  "label": "1880 körül – a német egység és a berlini kongresszus után",
+  "approx": true,
+  "source": "historical-basemaps, HistoGIS"
+ },
+ {
   "key": "1914",
   "label": "1914 – az első világháború előtt",
   "approx": false,
@@ -40,77 +118,5 @@
   "approx": false,
   "source": "CShapes 2.0",
   "date": "1994-01-01"
- },
- {
-  "key": "bc323",
-  "label": "Kr. e. 323 – Nagy Sándor birodalma",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
- },
- {
-  "key": "0100",
-  "label": "Kr. u. 100 körül – a Római Birodalom",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
- },
- {
-  "key": "0400",
-  "label": "400 körül – a népvándorlás kora",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
- },
- {
-  "key": "0800",
-  "label": "800 – a Frank Birodalom",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
- },
- {
-  "key": "1000",
-  "label": "1000 körül – az államalapítás kora",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
- },
- {
-  "key": "1200",
-  "label": "1200 körül – az Árpád-kor",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
- },
- {
-  "key": "1400",
-  "label": "1400 körül – a késő középkor",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
- },
- {
-  "key": "1500",
-  "label": "1500 körül – a felfedezések kora",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
- },
- {
-  "key": "1600",
-  "label": "1600 körül – a török hódoltság kora",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
- },
- {
-  "key": "1715",
-  "label": "1715 – a 18. század eleje",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
- },
- {
-  "key": "1815",
-  "label": "1815 – a bécsi kongresszus után",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
- },
- {
-  "key": "1871",
-  "label": "1871 – a német egység",
-  "approx": true,
-  "source": "historical-basemaps (közösségi adat)"
  }
 ]

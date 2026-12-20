@@ -280,12 +280,14 @@ export async function buildSheet(state, { key = false } = {}) {
       kingdom: { w: 0.62, dash: null, color: pal.overlay },
       trianon: { w: 0.45, dash: '2.6 0.9', color: pal.overlay },
       hu1938: { w: 0.4, dash: '0.5 0.9', color: pal.overlay },
-      harom: { w: 0.45, dash: '1.5 0.7', color: bw ? '#000' : '#9a5a00' }
+      croatia: { w: 0.36, dash: '1.6 0.6 0.4 0.6', color: pal.overlay, thin: true },
+      y1848: { w: 0.5, dash: null, color: pal.overlay },
+      harom: { w: 0.45, dash: '1.5 0.7', color: bw ? '#000' : '#9a5a00', thin: true }
     };
     for (const k of wantOverlays) {
       if (!overlays[k]) continue;
       const s = OV[k];
-      if (!bw && k !== 'harom') el('path', { d: path(overlays[k]), fill: 'none', stroke: s.color, 'stroke-opacity': 0.16, 'stroke-width': s.w * 3.4, 'stroke-linejoin': 'round' }, g);
+      if (!bw && !s.thin) el('path', { d: path(overlays[k]), fill: 'none', stroke: s.color, 'stroke-opacity': 0.16, 'stroke-width': s.w * 3.4, 'stroke-linejoin': 'round' }, g);
       el('path', { d: path(overlays[k]), fill: 'none', stroke: s.color, 'stroke-width': s.w, 'stroke-dasharray': s.dash, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
     }
   }
@@ -484,9 +486,10 @@ export async function buildSheet(state, { key = false } = {}) {
   const notes = [];
   const approx = (period !== 'ma' && L.borders && periodMeta && periodMeta.approx) || wantOverlays.includes('harom');
   if (approx) notes.push('A történelmi határok közelítő jellegűek.');
-  const src = ['Natural Earth'];
-  if (period !== 'ma' && L.borders && periodMeta) src.push(periodMeta.approx ? 'historical-basemaps' : 'CShapes 2.0');
-  if (wantOverlays.length) src.push('CShapes 2.0');
+  const src = ['Natural Earth', '© OpenStreetMap közreműködői'];
+  if (period !== 'ma' && L.borders && periodMeta) src.push(periodMeta.source);
+  if (wantOverlays.some(k => ['kingdom', 'croatia', 'y1848'].includes(k))) src.push('HistoGIS');
+  if (wantOverlays.some(k => ['trianon', 'hu1938'].includes(k))) src.push('CShapes 2.0');
   if (L.relief && !bw) src.push('SRTM30');
   notes.push('Adatok: ' + [...new Set(src)].join(', '));
   el('text', { x: W - M, y: fy, 'font-size': 2.5, 'text-anchor': 'end', fill: '#555' }, svg, notes.join('  '));

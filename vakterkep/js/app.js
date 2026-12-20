@@ -11,6 +11,7 @@ const $ = id => document.getElementById(id);
 const STORE = 'vakterkep-v1';
 const holder = $('holder'), stage = $('stage');
 
+const OVERLAYS = ['kingdom', 'croatia', 'y1848', 'trianon', 'hu1938', 'harom'];
 const DEFAULT = {
   setId: 'f78-hu-viz', map: 'hu', period: 'ma', view: { k: 1, dx: 0, dy: 0 }, overlays: {},
   layers: { borders: true, megyek: false, rivers: 'mind', lakes: true, relief: true, reliefStrength: 70, graticule: false, cities: 'nincs', seaHatch: true, scalebar: false },
@@ -121,7 +122,7 @@ function syncControls() {
   $('btn-offsets').hidden = !Object.keys(state.offsets).length;
   $('sel-map').value = state.map;
   $('sel-period').value = state.period;
-  for (const k of ['kingdom', 'trianon', 'hu1938', 'harom']) $('ov-' + k).checked = !!state.overlays[k];
+  for (const k of OVERLAYS) $('ov-' + k).checked = !!state.overlays[k];
   const L = state.layers;
   $('l-borders').checked = L.borders; $('l-megyek').checked = L.megyek; $('sel-rivers').value = L.rivers;
   $('l-lakes').checked = L.lakes; $('l-relief').checked = L.relief; $('l-relief-strength').value = L.reliefStrength;
@@ -204,6 +205,11 @@ async function render() {
     if (res.offmap.length) parts.push(`${res.offmap.length} kívül esik a kivágaton`);
     $('status').textContent = parts.join(', ');
     $('approx-note').hidden = !res.approx;
+    $('approx-note').textContent = !res.approx ? '' : res.periodMeta && res.periodMeta.source === 'AWMC' && state.period !== 'ma'
+      ? 'Az ókori határok az Ancient World Mapping Center (Barrington Atlas) adataiból valók. Ókori határt csak közelítően lehet megrajzolni; a lap alján ez a megjegyzés is megjelenik.'
+      : res.periodMeta && res.periodMeta.approx && state.period !== 'ma'
+        ? 'Az 1886 előtti határok közösségi adatból származnak, ezért csak közelítőek; a Kárpát-medencében 1000-től mért körvonalak váltják őket. A lap alján ez a megjegyzés is megjelenik.'
+        : 'A három részre szakadt ország határa a végvárak láncolata mentén, kézzel rajzolt közelítés. A lap alján ez a megjegyzés is megjelenik.';
     renderItems();
     $('l-megyek').disabled = state.period !== 'ma' || res.tier !== 'kb';
   } catch (e) {
@@ -402,7 +408,7 @@ function wire() {
 
   on('sel-map', 'change', e => { state.map = e.target.value; state.view = { k: 1, dx: 0, dy: 0 }; state.offsets = {}; update(); });
   on('sel-period', 'change', e => { state.period = e.target.value; update(); });
-  for (const k of ['kingdom', 'trianon', 'hu1938', 'harom']) on('ov-' + k, 'change', e => { state.overlays[k] = e.target.checked; update(); });
+  for (const k of OVERLAYS) on('ov-' + k, 'change', e => { state.overlays[k] = e.target.checked; update(); });
   const L = (id, key, prop = 'checked') => on(id, 'change', e => { state.layers[key] = prop === 'checked' ? e.target.checked : e.target.value; update(); });
   L('l-borders', 'borders'); L('l-megyek', 'megyek'); L('sel-rivers', 'rivers', 'value'); L('l-lakes', 'lakes'); L('l-relief', 'relief');
   L('l-graticule', 'graticule'); L('sel-cities', 'cities', 'value'); L('l-seahatch', 'seaHatch'); L('l-scalebar', 'scalebar');
@@ -473,11 +479,12 @@ async function start(hotData) {
   }
   $('sel-period').add(new Option('mai határok', 'ma'));
   const exact = periods.filter(p => !p.approx).reverse(), approx = periods.filter(p => p.approx).reverse();
-  for (const [label, list] of [['1886 után, pontos adatból', exact], ['1886 előtt, közelítő adatból', approx]]) {
+  for (const [label, list] of [['1886 után, pontos adatból', exact], ['1886 előtt, közelítő', approx]]) {
     const og = document.createElement('optgroup'); og.label = label;
     for (const p of list) og.appendChild(new Option(p.label, p.key));
     $('sel-period').appendChild(og);
   }
+  state.period = { '0100': '0117', '1871': '1880' }[state.period] || state.period;   // keys renamed when the sources were replaced
   if (!periods.some(p => p.key === state.period)) state.period = 'ma';
   const dl = $('gaz');
   const names = new Set([...Object.keys(DATA.gaz), ...cities.map(c => c[0])]);

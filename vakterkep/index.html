@@ -99,10 +99,12 @@
           <select id="sel-period"></select>
         </label>
       </div>
-      <p class="warn" id="approx-note" hidden>Az 1886 előtti határok közösségi adatból származnak, ezért csak közelítőek. A lap alján ez a megjegyzés is megjelenik.</p>
+      <p class="warn" id="approx-note" hidden></p>
       <fieldset>
         <legend>Magyar történelmi határok</legend>
-        <label class="key"><input type="checkbox" id="ov-kingdom"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="2.2"/></svg>Magyar Királyság, 1914</label>
+        <label class="key"><input type="checkbox" id="ov-kingdom"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="2.2"/></svg>Magyar Királyság Horvát-Szlavónországgal, 1914</label>
+        <label class="key"><input type="checkbox" id="ov-croatia"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.4" stroke-dasharray="6 2 1.5 2"/></svg>Horvát-Szlavónország határa, 1881–1918</label>
+        <label class="key"><input type="checkbox" id="ov-y1848"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.9"/></svg>Magyarország, Erdély, Horvátország, Szlavónia és a Határőrvidék, 1815–1848</label>
         <label class="key"><input type="checkbox" id="ov-trianon"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.6" stroke-dasharray="7 2.5"/></svg>trianoni határ, 1920</label>
         <label class="key"><input type="checkbox" id="ov-hu1938"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.6" stroke-dasharray="1.6 2.6"/></svg>első bécsi döntés utáni határ, 1938</label>
         <label class="key"><input type="checkbox" id="ov-harom"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#9a5a00" stroke-width="1.6" stroke-dasharray="4.5 2"/></svg>három részre szakadt ország, 1568 körül (közelítő)</label>
@@ -183,9 +185,10 @@
     <details id="sec-src">
       <summary>Források és pontosság</summary>
       <p>A topográfiai névanyag a NAT 2020-hoz kiadott kerettantervekből származik: történelem 5–8. és 9–12. évfolyam, földrajz 7–8. és 9–10. évfolyam. A készletek szabadon szűkíthetők és bővíthetők.</p>
-      <p>Mai határok, partvonalak, folyók, tavak: Natural Earth (közkincs). Határok 1886 és 2019 között: CShapes 2.0, Weidmann, Schvitz és Girardin (CC BY-NC-SA 4.0, nem kereskedelmi célra). Domborzat: SRTM30, NASA és USGS (közkincs).</p>
-      <p>Az 1886 előtti határok a historical-basemaps közösségi adatkészletből valók (GPL-3.0). Ezek tájékoztató pontosságúak, kisebb államok hiányozhatnak. A „három részre szakadt ország” vonalai a végvárak láncolata alapján kézzel szerkesztett, közelítő határok. A Magyar Királyság 1914-es körvonala a CShapes 1918–1920-as adataiból áll össze.</p>
-      <p>A városok koordinátáit két független helynévtárral (GeoNames, Natural Earth) vetettük össze. A tájak, vizek és történelmi területek jele a terület közepére kerül, szükség esetén húzással áthelyezhető.</p>
+      <p>Mai határok, partvonalak, folyók, tavak: Natural Earth (közkincs). Magyarország határa és a vármegyék: © OpenStreetMap közreműködői (ODbL); a vármegyék területe átlagosan 0,3%-ra egyezik a hivatalos adattal. Domborzat: SRTM30, NASA és USGS (közkincs).</p>
+      <p>Határok 1886 és 2019 között: CShapes 2.0, Weidmann, Schvitz és Girardin (CC BY-NC-SA 4.0, nem kereskedelmi célra). A Magyar Királyság és társországai 1815 és 1918 között: HistoGIS, Osztrák Tudományos Akadémia (CC BY 4.0); az 1914-es terület 0,3%-ra egyezik a hivatalos 325 411 km²-rel. Ókor: Ancient World Mapping Center, a Barrington Atlas alapján (ODbL); a 117-es határ nem tartalmazza a Traianus által rövid időre meghódított Mezopotámiát és Armeniát.</p>
+      <p>A 400 és 1880 közötti határok a historical-basemaps közösségi adatkészletből valók (GPL-3.0). Ezek tájékoztató pontosságúak, kisebb államok hiányozhatnak. A Kárpát-medencében ezt az adatot lecseréltük: 1000 és 1715 között a Magyar Királyság mért körvonala, 1815-ben és 1880-ban a teljes Habsburg Birodalom, illetve az Osztrák–Magyar Monarchia HistoGIS-határa látszik (az eredeti adat például 1400 körül Pozsonyt és Zágrábot a Német-római Császárságba sorolta). A középkori királyság határaként az 1914-es körvonal szolgál, ami Dalmáciában és a déli bánságoknál eltér a korabelitől. A „három részre szakadt ország” vonalait a végvárak láncolata mentén kézzel szerkesztettük; 79 vár és szandzsákszékhely hovatartozásával ellenőriztük, de két vár között a vonal becslés. Az 1600 körüli térképen a Kárpát-medencében ez a felosztás látszik, az 1715-ösön a Temesi Bánság még oszmán terület.</p>
+      <p>A városok koordinátáit két független helynévtárral (GeoNames, Natural Earth) vetettük össze. A folyók jele a megrajzolt folyóvonalon, a tavaké és tengereké a vízfelületen belül van; ezt mind a 79 víznévnél ellenőriztük. A tájak és történelmi területek jele a terület közepére kerül, szükség esetén húzással áthelyezhető.</p>
     </details>
   </aside>
 </div>
