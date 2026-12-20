@@ -84,8 +84,8 @@ function fillGroupSelect() {
 function fillSetSelect(group) {
   const sel = $('sel-set');
   sel.textContent = '';
-  if (!group) { sel.add(new Option('nincs kiválasztva', '')); sel.disabled = true; return; }
-  sel.disabled = false;
+  $('lab-set').hidden = !group;
+  if (!group) return;
   for (const s of DATA.sets) if (s.subj + ', ' + s.grade === group) sel.add(new Option(`${s.topic} (${s.items.length})`, s.id));
 }
 function applySet(id) {
@@ -108,6 +108,23 @@ function applySet(id) {
 }
 
 // ---------- controls <-> state ----------
+const COLOR_NAMES = { bw: 'fekete-fehér', gray: 'szürkeárnyalatos', color: 'színes' };
+// One line under each closed step says what is set there, so nothing has to be opened just to check it.
+function summarize() {
+  const set = DATA.sets.find(s => s.id === state.setId);
+  const on = state.items.filter(i => i.on).length;
+  $('sum-set').textContent = (set ? set.topic : 'Saját összeállítás') + ` · ${on} hely`;
+  const per = $('sel-period').selectedOptions[0];
+  const ov = OVERLAYS.filter(k => state.overlays[k]).length;
+  $('sum-map').textContent = [MAPS[state.map].name, state.period === 'ma' ? 'mai határok' : per ? per.textContent.split(' – ')[0] : '',
+    state.layers.relief && state.color !== 'bw' ? 'domborzattal' : '', ov ? `${ov} történelmi határ` : ''].filter(Boolean).join(' · ');
+  $('sum-task').textContent = [LABEL_MODES[state.labelMode], state.nameBank ? 'névtárral' : ''].filter(Boolean).join(' · ');
+  $('sum-sheet').textContent = `${COLOR_NAMES[state.color]} · ${state.paper} ${state.orient === 'portrait' ? 'álló' : 'fekvő'}` + (state.keyPage ? ' · megoldókulccsal' : '');
+  const L = state.layers;
+  const extra = [L.megyek && state.period === 'ma', L.graticule, L.parallels, L.cities !== 'nincs', L.scalebar].filter(Boolean).length;
+  $('cnt-layers').textContent = extra ? `${extra} bekapcsolva` : '';
+  $('cnt-hist').textContent = ov ? `${ov} bekapcsolva` : '';
+}
 function syncControls() {
   const set = DATA.sets.find(s => s.id === state.setId);
   const group = set ? set.subj + ', ' + set.grade : '';
@@ -137,6 +154,10 @@ function syncControls() {
   $('relief-hint').hidden = !(state.color === 'bw' && L.relief);
   $('l-relief-strength').disabled = !L.relief || state.color === 'bw';
   $('l-megyek').disabled = state.period !== 'ma';
+  // a folded group opens by itself when something inside it is switched on, so an active option is never hidden
+  if (OVERLAYS.some(k => state.overlays[k])) $('more-hist').open = true;
+  if (L.parallels || L.graticule || L.scalebar || L.cities !== 'nincs') $('more-layers').open = true;
+  summarize();
 }
 
 function renderItems() {
@@ -188,10 +209,16 @@ function fitHolder() {
   const k = Math.min(aw / W, ah / H);
   holder.style.width = Math.floor(W * k) + 'px';
   holder.style.height = Math.floor(H * k) + 'px';
+  deskHeight();
+}
+// upright phone: the preview stays on top while the settings scroll, so headings must stop below it
+function deskHeight() {
+  document.documentElement.style.setProperty('--deskh', (portraitPhone.matches && !document.body.classList.contains('full') ? stage.parentElement.offsetHeight : 0) + 'px');
 }
 
+let changes = 0;   // counts update() calls, so a drawing that finishes while a newer change is waiting does not clear the busy mark
 async function render() {
-  const my = ++renderId;
+  const my = ++renderId, seen = changes;
   holder.classList.add('busy');
   try {
     const res = await buildSheet(state, { key: preview === 'kulcs' });
@@ -212,15 +239,17 @@ async function render() {
         ? 'Az 1886 előtti határok közösségi adatból származnak, ezért csak közelítőek; a Kárpát-medencében 1000-től mért körvonalak váltják őket. A lap alján ez a megjegyzés is megjelenik.'
         : 'A három részre szakadt ország határa a végvárak láncolata mentén, kézzel rajzolt közelítés. A lap alján ez a megjegyzés is megjelenik.';
     renderItems();
+    summarize();
     $('l-megyek').disabled = state.period !== 'ma' || res.tier !== 'kb';
   } catch (e) {
     if (my === renderId) toast('A térkép most nem rajzolható ki: ' + (e && e.message ? e.message : 'ismeretlen hiba') + ' Töltsd újra az oldalt.', 0);
   } finally {
-    if (my === renderId) holder.classList.remove('busy');
+    if (my === renderId && seen === changes) holder.classList.remove('busy');
   }
 }
 const schedule = debounce(render, 50);
 function update() {
+  changes++;
   if (!state.taskEdited) state.task = TASKS[state.labelMode];
   holder.classList.add('busy');
   syncControls(); save(); schedule();
@@ -438,7 +467,21 @@ function wire() {
   on('z-out', 'click', () => { if (last) { zoomAt(center(), (state.view.k || 1) / 1.35); render(); } });
   on('z-reset', 'click', () => { state.view = { k: 1, dx: 0, dy: 0 }; update(); });
 
-  on('btn-pdf', 'click', e => busy(e.currentTarget, 'Készül…', async () => saveFile(baseName() + '.pdf', await pdfBlob(await sheets(state.keyPage), 300))));
+  const pdfJob = async () => saveFile(baseName() + '.pdf', await pdfBlob(await sheets(state.keyPage), 300));
+  on('btn-pdf', 'click', e => busy(e.currentTarget, 'Készül…', pdfJob));
+  on('btn-pdf2', 'click', e => busy(e.currentTarget, 'Készül…', pdfJob));
+  // the export menu closes after a choice, on a click elsewhere and on Escape
+  const menu = $('menu-export');
+  document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+  for (const id of ['btn-png', 'btn-svg']) $(id).addEventListener('click', () => setTimeout(() => { menu.open = false; }, 0));
+  // steps: opening one closes the others and brings its heading into view
+  const steps = [...document.querySelectorAll('details.step')];
+  for (const d of steps) d.addEventListener('toggle', () => {
+    if (!d.open) return;
+    for (const o of steps) if (o !== d) o.open = false;
+    requestAnimationFrame(() => { deskHeight(); d.querySelector('summary').scrollIntoView({ block: portraitPhone.matches ? 'start' : 'nearest' }); });
+  });
   on('btn-png', 'click', e => busy(e.currentTarget, 'Készül…', async () => {
     const s = (await buildSheet(state, { key: preview === 'kulcs' })).svg;
     return saveFile(baseName() + (preview === 'kulcs' ? '-megoldokulcs' : '') + '.png', await pngBlob(s, 200));
@@ -449,7 +492,7 @@ function wire() {
   }));
   on('btn-print', 'click', e => busy(e.currentTarget, 'Készül…', async () => { printSheets(await sheets(state.keyPage)); return ''; }));
   // inside Claude the frame cannot open the print dialog; the PDF is the way to print there
-  if (inClaude || typeof window.print !== 'function') $('btn-print').hidden = true;
+  if (inClaude || typeof window.print !== 'function') { $('btn-print').hidden = true; $('export-hint').textContent = 'PNG és SVG: a lap fölötti „Más formátum” gombbal.'; }
   on('done-close', 'click', () => { $('done').hidden = true; });
   on('z-full', 'click', e => {
     const full = document.body.classList.toggle('full');

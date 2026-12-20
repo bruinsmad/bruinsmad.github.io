@@ -18,8 +18,13 @@
   <div class="actions">
     <button type="button" id="btn-pdf" class="primary">PDF letöltése</button>
     <button type="button" id="btn-print">Nyomtatás</button>
-    <button type="button" id="btn-png">PNG</button>
-    <button type="button" id="btn-svg">SVG</button>
+    <details class="menu" id="menu-export">
+      <summary>Más formátum</summary>
+      <div class="pop">
+        <button type="button" id="btn-png">PNG kép</button>
+        <button type="button" id="btn-svg">SVG, szerkeszthető rajz</button>
+      </div>
+    </details>
   </div>
 </claude-header>
 
@@ -32,10 +37,12 @@
       <div class="zoom" role="group" aria-label="Kivágat">
         <button type="button" id="z-out" title="Távolítás" aria-label="Távolítás">−</button>
         <button type="button" id="z-in" title="Közelítés" aria-label="Közelítés">+</button>
-        <button type="button" id="z-reset">Teljes kivágat</button>
+        <button type="button" id="z-reset">Teljes térkép</button>
       </div>
       <button type="button" id="z-full" aria-pressed="false">Nagy előnézet</button>
       <p id="status" role="status"></p>
+      <button type="button" id="btn-offsets" class="link" hidden>jelek vissza a helyükre</button>
+      <p class="deskhint">A térkép és a jelek húzással igazíthatók.</p>
     </div>
     <p id="toast" role="alert" hidden></p>
     <div id="done" role="status" hidden>
@@ -48,35 +55,19 @@
 
   <aside class="legend" id="panel" aria-label="Beállítások">
 
-    <details open id="sec-set">
-      <summary>Tananyag és helyek</summary>
-      <div class="row two">
-        <label for="sel-group">Tantárgy, évfolyam
-          <select id="sel-group"></select>
-        </label>
-        <label for="sel-set">Témakör
-          <select id="sel-set"></select>
-        </label>
-      </div>
+    <details class="step" open id="sec-set">
+      <summary><span class="num">1</span><span class="ttl">Témakör és helyek</span><span class="sum" id="sum-set"></span></summary>
+      <label for="sel-group">Tantárgy, évfolyam
+        <select id="sel-group"></select>
+      </label>
+      <label for="sel-set" id="lab-set">Témakör
+        <select id="sel-set"></select>
+      </label>
       <p class="note" id="set-note" hidden></p>
-      <div class="row two">
-        <label for="sel-label">Jelölés a térképen
-          <select id="sel-label"></select>
-        </label>
-        <label for="sel-order">Számozás sorrendje
-          <select id="sel-order">
-            <option value="lista">a tanterv sorrendjében</option>
-            <option value="abc">ábécérendben</option>
-            <option value="veletlen">véletlen sorrendben</option>
-          </select>
-        </label>
-      </div>
       <div class="itemsbar">
         <span id="items-count"></span>
         <button type="button" id="items-all" class="link">mind</button>
         <button type="button" id="items-none" class="link">egyik sem</button>
-        <button type="button" id="btn-shuffle" class="link" hidden>újrakeverés</button>
-        <button type="button" id="btn-offsets" class="link" hidden>címkék alaphelyzetbe</button>
       </div>
       <ul id="items" class="items"></ul>
       <div class="add">
@@ -86,35 +77,20 @@
         <datalist id="gaz"></datalist>
         <button type="button" id="add-btn">Hozzáadás</button>
       </div>
-      <p class="hint" id="add-hint">Ha a név nincs a listában, a „Hozzáadás” után kattints a térképen a helyére. A számokat és címkéket az előnézeten húzással igazíthatod, telefonon a „Nagy előnézet” gombbal megnyitott lapon.</p>
+      <p class="hint" id="add-hint">Ha a név nincs a névtárban, a „Hozzáadás” után kattints a térképen a helyére.</p>
     </details>
 
-    <details open id="sec-map">
-      <summary>Térkép</summary>
-      <div class="row two">
-        <label for="sel-map">Alaptérkép
-          <select id="sel-map"></select>
-        </label>
-        <label for="sel-period">Határok
-          <select id="sel-period"></select>
-        </label>
-      </div>
+    <details class="step" id="sec-map">
+      <summary><span class="num">2</span><span class="ttl">Térkép</span><span class="sum" id="sum-map"></span></summary>
+      <label for="sel-map">Alaptérkép
+        <select id="sel-map"></select>
+      </label>
+      <label for="sel-period">Határok
+        <select id="sel-period"></select>
+      </label>
       <p class="warn" id="approx-note" hidden></p>
-      <fieldset>
-        <legend>Magyar történelmi határok</legend>
-        <label class="key"><input type="checkbox" id="ov-kingdom"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="2.2"/></svg>Magyar Királyság Horvát-Szlavónországgal, 1914</label>
-        <label class="key"><input type="checkbox" id="ov-croatia"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.4" stroke-dasharray="6 2 1.5 2"/></svg>Horvát-Szlavónország határa, 1881–1918</label>
-        <label class="key"><input type="checkbox" id="ov-y1848"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.9"/></svg>Magyarország, Erdély, Horvátország, Szlavónia és a Határőrvidék, 1815–1848</label>
-        <label class="key"><input type="checkbox" id="ov-trianon"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.6" stroke-dasharray="7 2.5"/></svg>trianoni határ, 1920</label>
-        <label class="key"><input type="checkbox" id="ov-hu1938"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.6" stroke-dasharray="1.6 2.6"/></svg>első bécsi döntés utáni határ, 1938</label>
-        <label class="key"><input type="checkbox" id="ov-harom"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#9a5a00" stroke-width="1.6" stroke-dasharray="4.5 2"/></svg>három részre szakadt ország, 1568 körül (közelítő)</label>
-      </fieldset>
-    </details>
-
-    <details open id="sec-layers">
-      <summary>Jelmagyarázat</summary>
-      <label class="key"><input type="checkbox" id="l-borders"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#7d2440" stroke-width="1.4" stroke-dasharray="8 2.4 1.2 2.4"/></svg>országhatárok</label>
-      <label class="key"><input type="checkbox" id="l-megyek"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#8c8f92" stroke-width="1.1" stroke-dasharray="3 2.4"/></svg>vármegyehatárok</label>
+      <label class="key"><input type="checkbox" id="l-relief"><svg class="sw" viewBox="0 0 26 8"><rect x="1" y="1" width="8" height="6" fill="#bedba8"/><rect x="9" y="1" width="8" height="6" fill="#f6e8aa"/><rect x="17" y="1" width="8" height="6" fill="#d0a26a"/></svg>domborzat</label>
+      <p class="hint" id="relief-hint" hidden>Fekete-fehér nyomtatásnál a domborzat nem jelenik meg, mert fénymásolva foltos lenne.</p>
       <label class="key sel" for="sel-rivers"><svg class="sw" viewBox="0 0 26 8"><path d="M1 6C6 1 10 8 15 4S22 2 25 3" fill="none" stroke="#3b7cab" stroke-width="1.3"/></svg>folyók
         <select id="sel-rivers">
           <option value="nincs">nincsenek</option>
@@ -124,26 +100,76 @@
         </select>
       </label>
       <label class="key"><input type="checkbox" id="l-lakes"><svg class="sw" viewBox="0 0 26 8"><ellipse cx="13" cy="4" rx="9" ry="3" fill="#bfdcec" stroke="#3b7cab" stroke-width=".7"/></svg>tavak</label>
-      <label class="key"><input type="checkbox" id="l-relief"><svg class="sw" viewBox="0 0 26 8"><rect x="1" y="1" width="8" height="6" fill="#bedba8"/><rect x="9" y="1" width="8" height="6" fill="#f6e8aa"/><rect x="17" y="1" width="8" height="6" fill="#d0a26a"/></svg>domborzat</label>
-      <label class="range" for="l-relief-strength">domborzat erőssége
+      <label class="key"><input type="checkbox" id="l-borders"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#7d2440" stroke-width="1.4" stroke-dasharray="8 2.4 1.2 2.4"/></svg>országhatárok</label>
+      <details class="more" id="more-layers">
+        <summary>További rétegek<span class="cnt" id="cnt-layers"></span></summary>
+        <label class="key"><input type="checkbox" id="l-megyek"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#8c8f92" stroke-width="1.1" stroke-dasharray="3 2.4"/></svg>vármegyehatárok</label>
+        <label class="range" for="l-relief-strength">domborzat erőssége
         <input type="range" id="l-relief-strength" min="20" max="100" step="5">
       </label>
-      <p class="hint" id="relief-hint" hidden>Fekete-fehér nyomtatásnál a domborzat nem jelenik meg, mert fénymásolva foltos lenne.</p>
-      <label class="key"><input type="checkbox" id="l-graticule"><svg class="sw" viewBox="0 0 26 8"><path d="M1 2H25M1 6H25M8 0V8M18 0V8" stroke="#8fb0c2" stroke-width=".7"/></svg>fokhálózat</label>
-      <label class="key"><input type="checkbox" id="l-parallels"><svg class="sw" viewBox="0 0 26 8"><path d="M1 2H25" stroke="#1b2a33" stroke-width="1.3"/><path d="M1 6H25" stroke="#1b2a33" stroke-width="1" stroke-dasharray="5 2.2"/></svg>Egyenlítő, térítők, sarkkörök, kezdő hosszúsági kör</label>
-      <label class="key sel" for="sel-cities"><svg class="sw" viewBox="0 0 26 8"><circle cx="13" cy="4" r="2.4" fill="#fff" stroke="#1b2a33" stroke-width="1"/></svg>városok névtelen pontként
+        <label class="key"><input type="checkbox" id="l-graticule"><svg class="sw" viewBox="0 0 26 8"><path d="M1 2H25M1 6H25M8 0V8M18 0V8" stroke="#8fb0c2" stroke-width=".7"/></svg>fokhálózat</label>
+        <label class="key"><input type="checkbox" id="l-parallels"><svg class="sw" viewBox="0 0 26 8"><path d="M1 2H25" stroke="#1b2a33" stroke-width="1.3"/><path d="M1 6H25" stroke="#1b2a33" stroke-width="1" stroke-dasharray="5 2.2"/></svg>Egyenlítő, térítők, sarkkörök, kezdő hosszúsági kör</label>
+        <label class="key sel" for="sel-cities"><svg class="sw" viewBox="0 0 26 8"><circle cx="13" cy="4" r="2.4" fill="#fff" stroke="#1b2a33" stroke-width="1"/></svg>városok névtelen pontként
         <select id="sel-cities">
           <option value="nincs">nincsenek</option>
           <option value="fovaros">fővárosok</option>
           <option value="nagy">fővárosok és nagyvárosok</option>
         </select>
       </label>
-      <label class="key"><input type="checkbox" id="l-seahatch"><svg class="sw" viewBox="0 0 26 8"><path d="M1 1.5H25M1 4H25M1 6.5H25" stroke="#000" stroke-width=".5"/></svg>tenger vonalkázása (fekete-fehérben)</label>
-      <label class="key"><input type="checkbox" id="l-scalebar"><svg class="sw" viewBox="0 0 26 8"><path d="M2 2V6H24V2M13 3.5V6" fill="none" stroke="#1b2a33" stroke-width="1"/></svg>vonalas aránymérték</label>
+        <label class="key"><input type="checkbox" id="l-seahatch"><svg class="sw" viewBox="0 0 26 8"><path d="M1 1.5H25M1 4H25M1 6.5H25" stroke="#000" stroke-width=".5"/></svg>tenger vonalkázása (fekete-fehérben)</label>
+        <label class="key"><input type="checkbox" id="l-scalebar"><svg class="sw" viewBox="0 0 26 8"><path d="M2 2V6H24V2M13 3.5V6" fill="none" stroke="#1b2a33" stroke-width="1"/></svg>vonalas aránymérték</label>
+      </details>
+      <details class="more" id="more-hist">
+        <summary>Magyar történelmi határok<span class="cnt" id="cnt-hist"></span></summary>
+        <label class="key"><input type="checkbox" id="ov-kingdom"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="2.2"/></svg>Magyar Királyság Horvát-Szlavónországgal, 1914</label>
+        <label class="key"><input type="checkbox" id="ov-croatia"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.4" stroke-dasharray="6 2 1.5 2"/></svg>Horvát-Szlavónország határa, 1881–1918</label>
+        <label class="key"><input type="checkbox" id="ov-y1848"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.9"/></svg>Magyarország, Erdély, Horvátország, Szlavónia és a Határőrvidék, 1815–1848</label>
+        <label class="key"><input type="checkbox" id="ov-trianon"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.6" stroke-dasharray="7 2.5"/></svg>trianoni határ, 1920</label>
+        <label class="key"><input type="checkbox" id="ov-hu1938"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#c8325a" stroke-width="1.6" stroke-dasharray="1.6 2.6"/></svg>első bécsi döntés utáni határ, 1938</label>
+        <label class="key"><input type="checkbox" id="ov-harom"><svg class="sw" viewBox="0 0 26 8"><path d="M1 4H25" stroke="#9a5a00" stroke-width="1.6" stroke-dasharray="4.5 2"/></svg>három részre szakadt ország, 1568 körül (közelítő)</label>
+      </details>
     </details>
 
-    <details open id="sec-sheet">
-      <summary>Lap és nyomtatás</summary>
+    <details class="step" id="sec-task">
+      <summary><span class="num">3</span><span class="ttl">Feladat</span><span class="sum" id="sum-task"></span></summary>
+      <label for="sel-label">Mit lát a tanuló a térképen?
+        <select id="sel-label"></select>
+      </label>
+      <label for="sel-order">Számozás sorrendje
+        <select id="sel-order">
+          <option value="lista">a tanterv sorrendjében</option>
+          <option value="abc">ábécérendben</option>
+          <option value="veletlen">véletlen sorrendben</option>
+        </select>
+      </label>
+      <button type="button" id="btn-shuffle" class="link" hidden>újrakeverés</button>
+      <label for="in-title">Cím a lapon
+        <input id="in-title" type="text" autocomplete="off">
+      </label>
+      <label for="in-task">Feladat szövege
+        <textarea id="in-task" rows="2"></textarea>
+      </label>
+      <label class="key"><input type="checkbox" id="c-bank">névtár a lapon (a tanuló ebből választ)</label>
+      <label class="key"><input type="checkbox" id="c-name">név, osztály, dátum sor</label>
+      <details class="more" id="more-task">
+        <summary>További beállítások</summary>
+        <label for="sel-listpos">Válaszhelyek
+          <select id="sel-listpos">
+            <option value="auto">automatikus</option>
+            <option value="right">a térkép mellett</option>
+            <option value="bottom">a térkép alatt</option>
+            <option value="none">nincsenek</option>
+          </select>
+        </label>
+        <label for="sel-size">Jelek mérete
+          <select id="sel-size"><option value="kicsi">kicsi</option><option value="kozepes">közepes</option><option value="nagy">nagy</option></select>
+        </label>
+        <label class="key"><input type="checkbox" id="c-score">pontszám helye</label>
+      </details>
+    </details>
+
+    <details class="step" id="sec-sheet">
+      <summary><span class="num">4</span><span class="ttl">Lap és nyomtatás</span><span class="sum" id="sum-sheet"></span></summary>
       <fieldset class="seg">
         <legend>Nyomtatás módja</legend>
         <label><input type="radio" name="color" value="bw"><span>fekete-fehér, fénymásolható</span></label>
@@ -158,33 +184,13 @@
           <select id="sel-orient"><option value="landscape">fekvő</option><option value="portrait">álló</option></select>
         </label>
       </div>
-      <label for="in-title">Cím a lapon
-        <input id="in-title" type="text" autocomplete="off">
-      </label>
-      <label for="in-task">Feladat szövege
-        <textarea id="in-task" rows="2"></textarea>
-      </label>
-      <div class="row two">
-        <label for="sel-listpos">Válaszhelyek
-          <select id="sel-listpos">
-            <option value="auto">automatikus</option>
-            <option value="right">a térkép mellett</option>
-            <option value="bottom">a térkép alatt</option>
-            <option value="none">nincsenek</option>
-          </select>
-        </label>
-        <label for="sel-size">Jelek mérete
-          <select id="sel-size"><option value="kicsi">kicsi</option><option value="kozepes">közepes</option><option value="nagy">nagy</option></select>
-        </label>
-      </div>
-      <label class="key"><input type="checkbox" id="c-name">név, osztály, dátum sor</label>
-      <label class="key"><input type="checkbox" id="c-score">pontszám helye</label>
-      <label class="key"><input type="checkbox" id="c-bank">névtár a lapon (a tanuló ebből választ)</label>
       <label class="key"><input type="checkbox" id="c-keypage">megoldókulcs a PDF második oldalán</label>
+      <button type="button" id="btn-pdf2" class="go">PDF letöltése</button>
+      <p class="hint" id="export-hint">Nyomtatás, PNG és SVG: a lap fölötti gombokkal.</p>
     </details>
 
-    <details id="sec-src">
-      <summary>Források és pontosság</summary>
+    <details class="step plain" id="sec-src">
+      <summary><span class="ttl">Források és pontosság</span></summary>
       <p>A topográfiai névanyag a NAT 2020-hoz kiadott kerettantervekből származik: történelem 5–8. és 9–12. évfolyam, földrajz 7–8. és 9–10. évfolyam, természettudomány 5–6., hon- és népismeret 5–8., környezetismeret 3–4. évfolyam. A történelem és a földrajz minden témakörének névsorát két-két, a kerettantervet átvevő helyi tantervvel vetettük össze. Külön csoportban van a 2024-től érvényes emelt szintű történelemérettségi többlet névanyaga. Ahol a kerettanterv csak csoportot nevez meg (nemzeti parkok, világörökség, régiók, Európa országai), a készlet megjegyzése ezt jelzi. A földrajzérettségi névjegyzékét nem tudtuk külön ellenőrizni. A készletek szabadon szűkíthetők és bővíthetők.</p>
       <p>Mai határok, partvonalak, folyók, tavak: Natural Earth (közkincs). Magyarország határa és a vármegyék: © OpenStreetMap közreműködői (ODbL); a vármegyék területe átlagosan 0,3%-ra egyezik a hivatalos adattal. Domborzat: SRTM30, NASA és USGS (közkincs).</p>
       <p>Határok 1886 és 2019 között: CShapes 2.0, Weidmann, Schvitz és Girardin (CC BY-NC-SA 4.0, nem kereskedelmi célra). A Magyar Királyság és társországai 1815 és 1918 között: HistoGIS, Osztrák Tudományos Akadémia (CC BY 4.0); az 1914-es terület 0,3%-ra egyezik a hivatalos 325 411 km²-rel. Ókor: Ancient World Mapping Center, a Barrington Atlas alapján (ODbL); a 117-es határ nem tartalmazza a Traianus által rövid időre meghódított Mezopotámiát és Armeniát.</p>

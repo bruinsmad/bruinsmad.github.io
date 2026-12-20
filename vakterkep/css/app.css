@@ -1,5 +1,6 @@
 /* Vaktérkép-készítő. Reference: the Hungarian school atlas and its legend panel.
-   Layout: the sheet lies on a map table; the settings column reads like a jelmagyarázat. */
+   Layout: the sheet lies on a map table; the settings column reads like a jelmagyarázat.
+   The column is four numbered steps, one open at a time; the numbers are drawn like the markers on the sheet. */
 @font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-style: normal; font-display: swap; src: url(../fonts/alegreya-sans-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
 @font-face { font-family: 'Alegreya Sans'; font-weight: 400; font-style: normal; font-display: swap; src: url(../fonts/alegreya-sans-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB; }
 @font-face { font-family: 'Alegreya Sans'; font-weight: 500; font-style: normal; font-display: swap; src: url(../fonts/alegreya-sans-latin-500-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212; }
@@ -32,7 +33,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--viz); outline-offset: 2px; }
 
 /* top bar */
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 8px 16px; background: var(--tinta); color: #fff; flex: none; }
+.bar { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 8px 16px; background: var(--tinta); color: #fff; flex: none; }
 .bar h1 { font-size: 20px; font-weight: 700; margin: 0 auto 0 0; letter-spacing: .01em; }
 .tabs, .actions, .zoom { display: flex; }
 .tabs button { background: transparent; color: #fff; border: 1px solid #6c7b83; padding: 5px 12px; cursor: pointer; }
@@ -43,6 +44,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .actions button:hover { border-color: #fff; }
 .actions .primary { background: var(--hatar); border-color: var(--hatar); font-weight: 700; }
 .actions button[disabled] { opacity: .55; cursor: progress; }
+/* the less used export formats sit in a small menu */
+.menu { position: relative; }
+.menu > summary { list-style: none; cursor: pointer; border: 1px solid #6c7b83; padding: 5px 12px; white-space: nowrap; text-align: center; }
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > summary::after { content: ''; display: inline-block; margin-left: 8px; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-3px) rotate(45deg); }
+.menu > summary:hover, .menu[open] > summary { border-color: #fff; }
+.menu .pop { position: absolute; right: 0; top: calc(100% + 5px); min-width: 230px; display: grid; background: var(--papir); border: 1.5px solid var(--tinta); box-shadow: 0 10px 24px -12px rgba(20, 40, 45, .55); }
+.actions .menu .pop button { background: var(--papir); color: var(--tinta); border: 0; border-bottom: 1px solid #dfe5e4; padding: 10px 12px; text-align: left; }
+.actions .menu .pop button:last-child { border-bottom: 0; }
+.actions .menu .pop button:hover { background: var(--jelmagy); }
 
 /* work area */
 .work { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 372px; }
@@ -58,6 +69,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .zoom button { background: var(--papir); border: 1px solid var(--tinta); padding: 3px 11px; cursor: pointer; min-width: 34px; }
 .zoom button + button { border-left: 0; }
 #status { margin: 0; font-size: 14.5px; }
+.deskhint { margin: 0 0 0 auto; font-size: 14px; color: #3d4d55; }
 #z-full { display: none; background: var(--papir); border: 1px solid var(--tinta); padding: 3px 11px; cursor: pointer; }
 #done { position: absolute; left: 18px; right: 18px; bottom: 54px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 9px 12px; background: var(--tinta); color: #fff; font-size: 15px; }
 #done[hidden] { display: none; }
@@ -71,6 +83,31 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .legend details { border-bottom: 1px solid var(--vonal); padding: 0 14px; }
 .legend summary { font-weight: 700; font-size: 17px; padding: 10px 0; cursor: pointer; list-style-position: outside; margin-left: 16px; }
 .legend details[open] { padding-bottom: 14px; }
+/* the four steps */
+.step > summary { list-style: none; margin: 0; padding: 10px 0; display: grid; grid-template-columns: 28px minmax(0, 1fr) 12px; align-items: center; gap: 0 10px; }
+.step > summary::-webkit-details-marker { display: none; }
+.step .num { grid-row: 1 / span 2; width: 27px; height: 27px; border: 1.5px solid var(--tinta); border-radius: 50%; background: var(--papir); display: grid; place-items: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.step .ttl { grid-column: 2; }
+.step .sum { grid-column: 2; font-size: 14px; font-weight: 400; color: #3d4d55; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step .sum:empty { display: none; }
+.step > summary::after { content: ''; grid-column: 3; grid-row: 1 / span 2; width: 8px; height: 8px; border-right: 2px solid var(--tinta); border-bottom: 2px solid var(--tinta); transform: translateY(-2px) rotate(45deg); }
+.step[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.step[open] > summary .num { background: var(--tinta); color: #fff; }
+.step[open] > summary .sum { display: none; }
+.step[open] > summary { margin-bottom: 4px; }
+.step.plain > summary { grid-template-columns: minmax(0, 1fr) 12px; }
+.step.plain .ttl { grid-column: 1; font-size: 15.5px; font-weight: 500; }
+.step.plain > summary::after { grid-column: 2; grid-row: 1; }
+/* seldom used options, folded inside a step */
+.legend details.more { border: 0; border-top: 1px solid #dfe5e4; padding: 0; margin-top: 8px; }
+.legend details.more[open] { padding-bottom: 2px; }
+.legend details.more > summary { font-size: 15.5px; font-weight: 500; padding: 8px 0; margin-left: 17px; color: var(--tinta); }
+.cnt { font-weight: 400; color: #3d4d55; }
+.cnt:not(:empty)::before { content: ' · '; }
+.go { display: block; width: 100%; margin: 12px 0 8px; padding: 10px 12px; background: var(--hatar); color: #fff; border: 0; font-weight: 700; font-size: 17px; cursor: pointer; }
+.go[disabled] { opacity: .6; cursor: progress; }
+#sec-task #btn-shuffle { margin: -4px 0 9px; display: block; }
+#sec-task #btn-shuffle[hidden] { display: none; }
 .legend label { display: block; font-size: 14.5px; font-weight: 500; margin: 0 0 9px; }
 .legend select, .legend input[type="text"], .legend input:not([type]), .legend textarea { display: block; width: 100%; margin-top: 3px; padding: 5px 7px; border: 1px solid var(--tinta); border-radius: 2px; background: var(--papir); font-weight: 400; font-size: 16px; }
 .legend textarea { resize: vertical; }
@@ -98,7 +135,7 @@ label.range input { flex: 1; accent-color: var(--tinta); }
 .itemsbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 14.5px; margin-bottom: 4px; }
 .itemsbar span { font-weight: 500; margin-right: auto; }
 button.link { background: none; border: 0; padding: 0; color: var(--viz); text-decoration: underline; cursor: pointer; font-size: 14.5px; }
-.items { list-style: none; margin: 0 0 10px; padding: 0; max-height: 264px; overflow-y: auto; border: 1px solid var(--tinta); background: var(--papir); }
+.items { list-style: none; margin: 0 0 10px; padding: 0; max-height: clamp(230px, calc(100vh - 560px), 560px); overflow-y: auto; border: 1px solid var(--tinta); background: var(--papir); }
 .items li { display: flex; align-items: center; gap: 7px; padding: 3px 7px; border-bottom: 1px solid #dfe5e4; font-size: 15.5px; }
 .items li:last-child { border-bottom: 0; }
 .items input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--tinta); flex: none; }
@@ -128,6 +165,11 @@ button.link { background: none; border: 0; padding: 0; color: var(--viz); text-d
   .zoom button, #z-full, .tabs button, .actions button, .add button { min-height: 40px; min-width: 42px; }
   .seg label span { padding: 11px 10px; }
   .legend summary { padding: 13px 0; }
+  .step > summary { padding: 11px 0; min-height: 50px; }
+  .legend details.more > summary { padding: 11px 0; }
+  .menu > summary { min-height: 40px; display: flex; align-items: center; justify-content: center; }
+  .menu > summary::after { transform: translateY(-2px) rotate(45deg); }
+  .go { min-height: 48px; }
   label.range { min-height: 40px; }
 }
 
@@ -141,6 +183,7 @@ button.link { background: none; border: 0; padding: 0; color: var(--viz); text-d
   #status { font-size: 13px; }
   #toast, #done { left: 10px; right: 10px; }
   #z-full { display: block; }
+  .deskhint { display: none; }
   .work { grid-template-columns: minmax(0, 1fr) min(372px, 46vw); }
   /* large preview: the sheet takes the whole screen so labels can be dragged with a finger */
   body.full .legend, body.full .bar { display: none; }
@@ -154,7 +197,8 @@ button.link { background: none; border: 0; padding: 0; color: var(--viz); text-d
   .desk { flex: none; position: sticky; top: 0; z-index: 2; background: var(--asztal); border-bottom: 1.5px solid var(--tinta); }
   #stage { flex: none; }
   .legend { border-left: 0; overflow: visible; }
-  #status { flex: 1 1 100%; }
+  #status { flex: 1 1 auto; }
+  .step > summary { scroll-margin-top: calc(var(--deskh, 0px) + 2px); }
   body.full #stage { flex: 1; }
 }
 @media (max-width: 520px) {
@@ -162,12 +206,13 @@ button.link { background: none; border: 0; padding: 0; color: var(--viz); text-d
   .tabs { flex: 1 1 100%; }
   .tabs button { flex: 1; }
   .actions { flex: 1 1 100%; }
-  .actions button { flex: 1; }
+  .actions button, .actions .menu { flex: 1; }
+  .actions .menu .pop button { flex: none; }
   .zoom button, #z-full { padding: 3px 8px; font-size: 15px; }
 }
 @media (max-width: 400px) {
   .actions { gap: 4px; }
-  .actions button { padding: 5px 3px; font-size: 14.5px; white-space: nowrap; }
+  .actions button, .menu > summary { padding: 5px 3px; font-size: 14.5px; white-space: nowrap; }
   .actions .primary { flex: 1.5; }
 }
 
