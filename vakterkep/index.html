@@ -34,9 +34,16 @@
         <button type="button" id="z-in" title="Közelítés" aria-label="Közelítés">+</button>
         <button type="button" id="z-reset">Teljes kivágat</button>
       </div>
+      <button type="button" id="z-full" aria-pressed="false">Nagy előnézet</button>
       <p id="status" role="status"></p>
     </div>
     <p id="toast" role="alert" hidden></p>
+    <div id="done" role="status" hidden>
+      <span id="done-text"></span>
+      <a id="done-save" href="#">Letöltés</a>
+      <button type="button" id="done-share" hidden>Megosztás</button>
+      <button type="button" id="done-close" aria-label="Bezárás">×</button>
+    </div>
   </main>
 
   <aside class="legend" id="panel" aria-label="Beállítások">
@@ -79,7 +86,7 @@
         <datalist id="gaz"></datalist>
         <button type="button" id="add-btn">Hozzáadás</button>
       </div>
-      <p class="hint" id="add-hint">Ha a név nincs a listában, a „Hozzáadás” után kattints a térképen a helyére. A számokat és címkéket az előnézeten húzással igazíthatod.</p>
+      <p class="hint" id="add-hint">Ha a név nincs a listában, a „Hozzáadás” után kattints a térképen a helyére. A számokat és címkéket az előnézeten húzással igazíthatod, telefonon a „Nagy előnézet” gombbal megnyitott lapon.</p>
     </details>
 
     <details open id="sec-map">

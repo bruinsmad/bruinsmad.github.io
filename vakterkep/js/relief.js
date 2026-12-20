@@ -5,7 +5,16 @@ const rasters = new Map();
 
 async function pixels(url) {
   const blob = await (await fetch(url)).blob();
-  const bmp = await createImageBitmap(blob);
+  let bmp;
+  try { bmp = await createImageBitmap(blob); }
+  catch (e) {
+    // older Safari: decode through an <img>
+    const src = URL.createObjectURL(blob);
+    try {
+      bmp = new Image();
+      await new Promise((res, rej) => { bmp.onload = res; bmp.onerror = () => rej(new Error('relief')); bmp.src = src; });
+    } finally { setTimeout(() => URL.revokeObjectURL(src), 5000); }
+  }
   const c = document.createElement('canvas');
   c.width = bmp.width; c.height = bmp.height;
   const ctx = c.getContext('2d', { willReadFrequently: true });

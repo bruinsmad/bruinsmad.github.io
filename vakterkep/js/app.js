@@ -2,7 +2,10 @@
 import { MAPS } from './maps.js';
 import { buildSheet, LABEL_MODES, pageSize } from './draw.js';
 import { loadJSON } from './data.js';
-import { svgText, pngBlob, pdfBlob, saveFile, printSheets, inClaude } from './export.js';
+import { svgText, pngBlob, pdfBlob, saveFile, printSheets, inClaude, shareable } from './export.js';
+
+// structuredClone is missing from browsers older than 2022
+const clone = o => (typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
 
 const $ = id => document.getElementById(id);
 const STORE = 'vakterkep-v1';
@@ -34,7 +37,7 @@ function restore(hotData) {
   let s = null;
   if (hotData && hotData.map) s = hotData;
   if (!s) { try { s = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { s = null; } }
-  const out = structuredClone(DEFAULT);
+  const out = clone(DEFAULT);
   if (s && typeof s === 'object') {
     for (const k in DEFAULT) if (k in s && typeof s[k] === typeof DEFAULT[k]) out[k] = s[k];
     out.layers = { ...DEFAULT.layers, ...(s.layers || {}) };
@@ -171,9 +174,14 @@ function renderItems() {
 }
 
 // ---------- preview ----------
+const portraitPhone = window.matchMedia('(max-width: 860px) and (orientation: portrait)');
 function fitHolder() {
   const [W, H] = pageSize(state);
-  const aw = stage.clientWidth - 2 * parseFloat(getComputedStyle(stage).paddingLeft), ah = stage.clientHeight - 2 * parseFloat(getComputedStyle(stage).paddingTop);
+  const aw = stage.clientWidth - 2 * parseFloat(getComputedStyle(stage).paddingLeft);
+  // upright phone: as wide as the screen allows, at most half the screen tall; elsewhere: fit the free area
+  const ah = portraitPhone.matches && !document.body.classList.contains('full')
+    ? Math.max(170, window.innerHeight * 0.4)
+    : stage.clientHeight - 2 * parseFloat(getComputedStyle(stage).paddingTop);
   if (aw <= 0 || ah <= 0) return;
   const k = Math.min(aw / W, ah / H);
   holder.style.width = Math.floor(W * k) + 'px';
@@ -207,6 +215,7 @@ async function render() {
 const schedule = debounce(render, 50);
 function update() {
   if (!state.taskEdited) state.task = TASKS[state.labelMode];
+  holder.classList.add('busy');
   syncControls(); save(); schedule();
 }
 
@@ -229,14 +238,34 @@ function bindSheet(res) {
   let drag = null;
 
   svg.addEventListener('pointerdown', ev => {
-    const handle = ev.target.closest('.handle');
+    let handle = null;
+    if (drag && drag.kind === 'label' && ev.pointerType === 'touch' && ev.pointerId !== drag.pid) {
+      // a second finger means pinch, not a label drag
+      drag.handle.removeAttribute('transform');
+      pointers.set(drag.pid, drag.start);
+      drag = null;
+    } else if (!drag) {
+      handle = ev.target.closest('.handle');
+      const roomy = document.body.classList.contains('full') || svg.getBoundingClientRect().width >= 600;
+      if (!handle && !pending && roomy && ev.pointerType === 'touch' && pointers.size === 0) {
+        // a fingertip is wider than a label: take the nearest one within reach
+        // (only on a roomy preview: on a small one every touch would be near some label and the map could not be moved)
+        const p = mm(ev), reach = 20 / (svg.getBoundingClientRect().width / +svg.dataset.w);
+        let best = reach;
+        for (const l of svg.querySelectorAll('.lbl')) {
+          const d = Math.hypot(+l.dataset.cx - p[0], +l.dataset.cy - p[1]);
+          const h = l.querySelector('.handle');
+          if (d < best && h && h.firstChild) { best = d; handle = h; }
+        }
+      }
+    }
     if (handle && !pending) {
       const lbl = handle.closest('.lbl');
-      drag = { kind: 'label', handle, lbl, start: mm(ev) };
+      drag = { kind: 'label', handle, lbl, start: mm(ev), pid: ev.pointerId };
       svg.setPointerCapture(ev.pointerId); ev.preventDefault();
       return;
     }
-    if (!ev.target.closest('.pan') && !ev.target.closest('.map')) return;
+    if (!pointers.size && !ev.target.closest('.pan') && !ev.target.closest('.map')) return;
     const p = mm(ev);
     if (pending) {
       const ll = res.projection.invert(p);
@@ -261,6 +290,7 @@ function bindSheet(res) {
     if (!drag) return;
     const p = mm(ev);
     if (drag.kind === 'label') {
+      if (ev.pointerId !== drag.pid) return;
       drag.d = [p[0] - drag.start[0], p[1] - drag.start[1]];
       drag.handle.setAttribute('transform', `translate(${drag.d[0].toFixed(2)},${drag.d[1].toFixed(2)})`);
     } else if (drag.kind === 'pan' && pointers.has(ev.pointerId)) {
@@ -277,6 +307,7 @@ function bindSheet(res) {
   const end = ev => {
     if (!drag) return;
     if (drag.kind === 'label') {
+      if (ev.pointerId !== drag.pid) return;
       if (drag.d && Math.hypot(drag.d[0], drag.d[1]) > 0.4) {
         const l = drag.lbl.dataset;
         state.offsets[l.key] = [+(+l.cx + drag.d[0] - +l.ax).toFixed(2), +(+l.cy + drag.d[1] - +l.ay).toFixed(2)];
@@ -312,9 +343,22 @@ async function sheets(both) {
 async function busy(btn, label, fn) {
   const old = btn.textContent;
   btn.disabled = true; btn.textContent = label;
-  try { const msg = await fn(); if (msg) toast(msg); }
+  try { const msg = await fn(); if (msg && msg.manual) showDone(msg); else if (msg) toast(msg); }
   catch (e) { toast('Nem sikerült: ' + (e && e.message ? e.message : 'ismeretlen hiba')); }
   finally { btn.disabled = false; btn.textContent = old; }
+}
+// Phones: the finished file waits behind buttons the person taps (see saveFile).
+let doneUrl = null;
+function showDone({ url, filename, blob }) {
+  if (doneUrl) URL.revokeObjectURL(doneUrl);
+  doneUrl = url;
+  $('toast').hidden = true;
+  $('done-text').textContent = `Elkészült: ${filename}`;
+  const a = $('done-save'); a.href = url; a.download = filename;
+  const file = shareable(filename, blob), sh = $('done-share');
+  sh.hidden = !file;
+  sh.onclick = file ? () => { navigator.share({ files: [file], title: filename }).catch(() => {}); } : null;
+  $('done').hidden = false;
 }
 const baseName = () => 'vakterkep-' + slug(state.title || MAPS[state.map].name);
 
@@ -398,9 +442,19 @@ function wire() {
   }));
   on('btn-print', 'click', e => busy(e.currentTarget, 'Készül…', async () => { printSheets(await sheets(state.keyPage)); return ''; }));
   // inside Claude the frame cannot open the print dialog; the PDF is the way to print there
-  if (inClaude) $('btn-print').hidden = true;
+  if (inClaude || typeof window.print !== 'function') $('btn-print').hidden = true;
+  on('done-close', 'click', () => { $('done').hidden = true; });
+  on('z-full', 'click', e => {
+    const full = document.body.classList.toggle('full');
+    e.currentTarget.setAttribute('aria-pressed', full);
+    e.currentTarget.textContent = full ? 'Vissza a beállításokhoz' : 'Nagy előnézet';
+    fitHolder();
+    if (full && portraitPhone.matches) toast('Fektesd el a telefont: úgy a lap nagyobb, a címkék könnyebben húzhatók.', 4200);
+  });
 
   new ResizeObserver(() => fitHolder()).observe(stage);
+  window.addEventListener('resize', fitHolder);
+  if (portraitPhone.addEventListener) portraitPhone.addEventListener('change', fitHolder);
 }
 
 async function start(hotData) {

@@ -58,7 +58,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .zoom button { background: var(--papir); border: 1px solid var(--tinta); padding: 3px 11px; cursor: pointer; min-width: 34px; }
 .zoom button + button { border-left: 0; }
 #status { margin: 0; font-size: 14.5px; }
-#toast { position: absolute; left: 18px; right: 18px; bottom: 54px; margin: 0; padding: 9px 12px; background: var(--tinta); color: #fff; font-size: 15px; }
+#z-full { display: none; background: var(--papir); border: 1px solid var(--tinta); padding: 3px 11px; cursor: pointer; }
+#done { position: absolute; left: 18px; right: 18px; bottom: 54px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 9px 12px; background: var(--tinta); color: #fff; font-size: 15px; }
+#done[hidden] { display: none; }
+#done span { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+#done a, #done button { color: var(--tinta); background: #fff; border: 0; padding: 9px 14px; font-weight: 700; text-decoration: none; cursor: pointer; }
+#done #done-close { background: transparent; color: #fff; font-size: 22px; padding: 4px 8px; }
+#toast { position: absolute; left: 18px; right: 18px; bottom: 54px; margin: 0; pointer-events: none; padding: 9px 12px; background: var(--tinta); color: #fff; font-size: 15px; }
 
 /* legend panel */
 .legend { background: var(--jelmagy); border-left: 1.5px solid var(--tinta); overflow-y: auto; padding: 0 0 24px; }
@@ -66,7 +72,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .legend summary { font-weight: 700; font-size: 17px; padding: 10px 0; cursor: pointer; list-style-position: outside; margin-left: 16px; }
 .legend details[open] { padding-bottom: 14px; }
 .legend label { display: block; font-size: 14.5px; font-weight: 500; margin: 0 0 9px; }
-.legend select, .legend input[type="text"], .legend input:not([type]), .legend textarea { display: block; width: 100%; margin-top: 3px; padding: 5px 7px; border: 1px solid var(--tinta); border-radius: 2px; background: var(--papir); font-weight: 400; font-size: 15.5px; }
+.legend select, .legend input[type="text"], .legend input:not([type]), .legend textarea { display: block; width: 100%; margin-top: 3px; padding: 5px 7px; border: 1px solid var(--tinta); border-radius: 2px; background: var(--papir); font-weight: 400; font-size: 16px; }
 .legend textarea { resize: vertical; }
 .row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .legend fieldset { border: 0; padding: 0; margin: 4px 0 0; min-width: 0; }
@@ -74,7 +80,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 label.key { display: flex; align-items: center; gap: 7px; font-weight: 400; font-size: 15.5px; margin: 0 0 6px; cursor: pointer; }
 label.key input[type="checkbox"] { width: 17px; height: 17px; margin: 0; accent-color: var(--tinta); flex: none; }
 label.key.sel { flex-wrap: wrap; cursor: default; }
-label.key.sel select { width: auto; flex: 1 1 150px; margin: 0; padding: 3px 5px; }
+label.key.sel select { width: auto; flex: 1 1 150px; margin: 0; padding: 3px 5px; font-size: 16px; }
 .sw { width: 30px; height: 10px; flex: none; }
 label.range { display: flex; align-items: center; gap: 10px; font-weight: 400; margin-left: 24px; }
 label.range input { flex: 1; accent-color: var(--tinta); }
@@ -98,7 +104,7 @@ button.link { background: none; border: 0; padding: 0; color: var(--viz); text-d
 .items input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--tinta); flex: none; }
 .items .n { min-width: 22px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .items .nm { flex: 1; min-width: 0; }
-.items .nm input { width: 100%; border: 0; border-bottom: 1px dashed var(--vonal); padding: 0; margin: 0; background: transparent; font-size: 15.5px; }
+.items .nm input { width: 100%; border: 0; border-bottom: 1px dashed var(--vonal); padding: 0; margin: 0; background: transparent; font-size: 16px; }
 .items .t { font-size: 12.5px; color: #47575f; white-space: nowrap; }
 .items .t.w { font-style: italic; color: var(--viz); }
 .items .off { font-size: 12.5px; color: var(--hatar); white-space: nowrap; }
@@ -110,17 +116,59 @@ button.link { background: none; border: 0; padding: 0; color: var(--viz); text-d
 .add button { border: 1px solid var(--tinta); background: var(--papir); padding: 5px 11px; cursor: pointer; font-weight: 500; }
 .add + .hint { margin-top: 7px; }
 
-/* narrow screens: sheet on top, settings below */
+/* fingers need larger targets than a mouse pointer */
+@media (pointer: coarse) {
+  .legend select, .legend input[type="text"], .legend input:not([type]), .legend textarea { min-height: 44px; }
+  label.key { min-height: 40px; margin-bottom: 2px; }
+  label.key.sel select { min-height: 40px; }
+  label.key input[type="checkbox"], .items input[type="checkbox"] { width: 22px; height: 22px; }
+  .items li { padding: 8px; }
+  .items button { font-size: 24px; padding: 2px 8px; min-width: 40px; min-height: 40px; }
+  button.link { padding: 9px 2px; }
+  .zoom button, #z-full, .tabs button, .actions button, .add button { min-height: 40px; min-width: 42px; }
+  .seg label span { padding: 11px 10px; }
+  .legend summary { padding: 13px 0; }
+  label.range { min-height: 40px; }
+}
+
+/* small screens */
 @media (max-width: 860px) {
-  .work { display: flex; flex-direction: column; overflow-y: auto; }
-  .desk { flex: none; height: 46vh; min-height: 250px; position: sticky; top: 0; z-index: 2; background: var(--asztal); border-bottom: 1.5px solid var(--tinta); }
   #stage { padding: 10px; }
-  .deskbar { padding: 0 10px 6px; min-height: 34px; }
-  .legend { border-left: 0; overflow: visible; }
+  .deskbar { padding: 0 10px 6px; min-height: 34px; gap: 8px; flex-wrap: wrap; }
   .bar { padding: 7px 10px; gap: 6px 10px; }
-  .bar h1 { font-size: 18px; flex: 1 1 100%; margin: 0; }
+  .bar h1 { font-size: 17px; }
   .tabs button, .actions button { padding: 5px 9px; font-size: 15px; }
   #status { font-size: 13px; }
+  #toast, #done { left: 10px; right: 10px; }
+  #z-full { display: block; }
+  .work { grid-template-columns: minmax(0, 1fr) min(372px, 46vw); }
+  /* large preview: the sheet takes the whole screen so labels can be dragged with a finger */
+  body.full .legend, body.full .bar { display: none; }
+  body.full .work { display: block; overflow: hidden; }
+  body.full .desk { height: 100%; position: relative; border: 0; }
+}
+/* phone held upright: sheet on top, settings below */
+@media (max-width: 860px) and (orientation: portrait) {
+  .work { display: flex; flex-direction: column; overflow-y: auto; }
+  /* the sheet is sized from the screen width (see fitHolder), the desk wraps around it */
+  .desk { flex: none; position: sticky; top: 0; z-index: 2; background: var(--asztal); border-bottom: 1.5px solid var(--tinta); }
+  #stage { flex: none; }
+  .legend { border-left: 0; overflow: visible; }
+  #status { flex: 1 1 100%; }
+  body.full #stage { flex: 1; }
+}
+@media (max-width: 520px) {
+  .bar h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tabs { flex: 1 1 100%; }
+  .tabs button { flex: 1; }
+  .actions { flex: 1 1 100%; }
+  .actions button { flex: 1; }
+  .zoom button, #z-full { padding: 3px 8px; font-size: 15px; }
+}
+@media (max-width: 400px) {
+  .actions { gap: 4px; }
+  .actions button { padding: 5px 3px; font-size: 14.5px; white-space: nowrap; }
+  .actions .primary { flex: 1.5; }
 }
 
 /* printing from a plain web host: only the sheets, at true size */
@@ -129,6 +177,6 @@ button.link { background: none; border: 0; padding: 0; color: var(--viz); text-d
   body { background: #fff; display: block; height: auto; }
   .bar, .work { display: none !important; }
   #print { display: block; }
-  #print svg { display: block; page-break-after: always; break-after: page; }
+  #print svg { display: block; width: 100%; height: auto; max-height: 100vh; page-break-after: always; break-after: page; }
   #print svg:last-child { page-break-after: auto; break-after: auto; }
 }

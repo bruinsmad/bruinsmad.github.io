@@ -228,13 +228,19 @@ export async function buildSheet(state, { key = false } = {}) {
   let reliefNote = '';
   if (L.relief && !bw) {
     const rk = [tierKey, map, JSON.stringify(state.view || {}), frame.x, frame.y, frame.w, frame.h, state.color, L.reliefStrength].join('|');
-    if (reliefCache.key !== rk) {
-      const rel = await loadRelief(tierKey);
-      reliefCache.url = warpRelief(rel, projection, frame, 6, state.color === 'color' ? 'color' : 'gray', (L.reliefStrength ?? 70) / 100);
-      reliefCache.key = rk;
+    try {
+      if (reliefCache.key !== rk) {
+        const rel = await loadRelief(tierKey);
+        // phones get a lighter raster: same look on a sheet, a third fewer pixels to compute
+        const ppm = (navigator.deviceMemory && navigator.deviceMemory <= 4) || Math.min(screen.width, screen.height) < 500 ? 5 : 6;
+        reliefCache.url = warpRelief(rel, projection, frame, ppm, state.color === 'color' ? 'color' : 'gray', (L.reliefStrength ?? 70) / 100);
+        reliefCache.key = rk;
+      }
+      const cp = el('clipPath', { id: id + 'land' }, defs); el('path', { d: landD, 'clip-rule': 'evenodd' }, cp);
+      el('image', { href: reliefCache.url, x: frame.x, y: frame.y, width: frame.w, height: frame.h, preserveAspectRatio: 'none', 'clip-path': `url(#${id}land)` }, g);
+    } catch (e) {
+      reliefNote = 'fail'; // a device short on memory still gets the map, without relief
     }
-    const cp = el('clipPath', { id: id + 'land' }, defs); el('path', { d: landD, 'clip-rule': 'evenodd' }, cp);
-    el('image', { href: reliefCache.url, x: frame.x, y: frame.y, width: frame.w, height: frame.h, preserveAspectRatio: 'none', 'clip-path': `url(#${id}land)` }, g);
   } else if (L.relief && bw) {
     reliefNote = 'bw';
   }
