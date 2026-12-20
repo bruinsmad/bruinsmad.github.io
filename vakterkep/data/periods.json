@@ -1,0 +1,116 @@
+[
+ {
+  "key": "1914",
+  "label": "1914 – az első világháború előtt",
+  "approx": false,
+  "source": "CShapes 2.0",
+  "date": "1914-07-01"
+ },
+ {
+  "key": "1923",
+  "label": "1923 – a Párizs környéki békék után",
+  "approx": false,
+  "source": "CShapes 2.0",
+  "date": "1923-12-31"
+ },
+ {
+  "key": "1938",
+  "label": "1938 eleje – a második világháború előtt",
+  "approx": false,
+  "source": "CShapes 2.0",
+  "date": "1938-01-01"
+ },
+ {
+  "key": "1949",
+  "label": "1949 – a megosztott világ",
+  "approx": false,
+  "source": "CShapes 2.0",
+  "date": "1949-12-31"
+ },
+ {
+  "key": "1989",
+  "label": "1989 – a rendszerváltoztatás előtt",
+  "approx": false,
+  "source": "CShapes 2.0",
+  "date": "1989-01-01"
+ },
+ {
+  "key": "1994",
+  "label": "1994 – a kétpólusú világ felbomlása után",
+  "approx": false,
+  "source": "CShapes 2.0",
+  "date": "1994-01-01"
+ },
+ {
+  "key": "bc323",
+  "label": "Kr. e. 323 – Nagy Sándor birodalma",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ },
+ {
+  "key": "0100",
+  "label": "Kr. u. 100 körül – a Római Birodalom",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ },
+ {
+  "key": "0400",
+  "label": "400 körül – a népvándorlás kora",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ },
+ {
+  "key": "0800",
+  "label": "800 – a Frank Birodalom",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ },
+ {
+  "key": "1000",
+  "label": "1000 körül – az államalapítás kora",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ },
+ {
+  "key": "1200",
+  "label": "1200 körül – az Árpád-kor",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ },
+ {
+  "key": "1400",
+  "label": "1400 körül – a késő középkor",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ },
+ {
+  "key": "1500",
+  "label": "1500 körül – a felfedezések kora",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ },
+ {
+  "key": "1600",
+  "label": "1600 körül – a török hódoltság kora",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ },
+ {
+  "key": "1715",
+  "label": "1715 – a 18. század eleje",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ },
+ {
+  "key": "1815",
+  "label": "1815 – a bécsi kongresszus után",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ },
+ {
+  "key": "1871",
+  "label": "1871 – a német egység",
+  "approx": true,
+  "source": "historical-basemaps (közösségi adat)"
+ }
+]
