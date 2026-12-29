@@ -1,0 +1,16 @@
+@font-face { font-family: "Capsule"; src: url("capsule_heavy.ttf"); font-display: swap; }
+@font-face { font-family: "Capsule Text"; src: url("capsule_text.ttf"); font-display: swap; }
+:root { --plum: #5b1240; --pink: #ff5f9e; --sky: #8fdcff; --counter: #ffc9a8; --card: #fff7ec; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--plum); background: var(--sky); font: 18px/1.6 "Capsule Text", system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+/* The awning over the counter, as in every level of the game. */
+header { height: 74px; background: radial-gradient(circle at 50% 38px, transparent 0) , repeating-linear-gradient(90deg, #ff6fa8 0 60px, #fff 60px 120px); -webkit-mask: radial-gradient(circle 30px at 30px 44px, #000 98%, transparent) 0 0 / 60px 100% repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 44px no-repeat; mask: radial-gradient(circle 30px at 30px 44px, #000 98%, transparent) 0 0 / 60px 100% repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 44px no-repeat; }
+main { width: min(100% - 32px, 720px); margin: 28px auto 0; padding: clamp(22px, 5vw, 48px); background: var(--card); border: 8px solid var(--pink); border-bottom: 0; border-radius: 44px 44px 0 0; flex: 1; }
+h1 { font: 400 clamp(34px, 8vw, 54px)/1.1 "Capsule", system-ui, sans-serif; margin: 0 0 18px; color: #d92b74; text-wrap: balance; }
+h2 { font: 400 24px/1.25 "Capsule", system-ui, sans-serif; margin: 38px 0 6px; }
+p, ul { margin: 0 0 14px; max-width: 62ch; }
+ul { padding-left: 1.2em; }
+a { color: #b3195c; text-underline-offset: 3px; }
+a:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; border-radius: 4px; }
+.cat { float: right; width: min(34%, 190px); margin: -6px -8px 12px 20px; }
+.counter { height: 34px; background: var(--counter); border-top: 6px solid #f3ae86; }
